@@ -1,0 +1,136 @@
+name: iPad build
+
+# Builds Lumen on a Mac, runs the unit and live tests and a screenshot tour
+# on an iPad simulator (screenshots are kept as the "screenshots" artifact),
+# and builds the unsigned Lumen.ipa that SideStore, AltStore or LiveContainer
+# signs when you install it. Pushes to main publish it as the "latest" release
+# together with a SideStore source.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipad:
+    runs-on: macos-26
+    timeout-minutes: 80
+    env:
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+
+      - name: Make the Xcode project
+        run: xcodegen generate
+
+      - name: Pick an iPad simulator
+        id: sim
+        run: |
+          python3 tools/ci.py pick-simulator >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - name: Build
+        id: build
+        run: |
+          xcodebuild build-for-testing \
+            -project Lumen.xcodeproj -scheme Lumen \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            LUMEN_GOOGLE_CLIENT_ID="${{ vars.GOOGLE_CLIENT_ID }}" \
+            > "$RUNNER_TEMP/build.log" 2>&1 || {
+              grep -E -A6 ': error:' "$RUNNER_TEMP/build.log" | head -500
+              grep -E 'error:|\*\* ' "$RUNNER_TEMP/build.log" | tail -40
+              exit 1
+            }
+          grep -cE ': warning:' "$RUNNER_TEMP/build.log" || true
+          grep -E '^\*\*' "$RUNNER_TEMP/build.log"
+
+      - name: Start the simulator (${{ steps.sim.outputs.name }})
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          perl -e 'alarm 900; exec @ARGV' xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+
+      - name: Unit and live tests
+        id: unit
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Lumen.xcodeproj -scheme Lumen \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:LumenTests -resultBundlePath "$RUNNER_TEMP/unit.xcresult" \
+            2>&1 | grep -E "Test Case|error:|XCTAssert|\*\* TEST" | head -300
+
+      - name: Test results
+        if: always()
+        run: python3 tools/ci.py summary "$RUNNER_TEMP/unit.xcresult" || true
+
+      - name: Screenshot tour
+        id: tour
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Lumen.xcodeproj -scheme Lumen \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:LumenUITests -resultBundlePath "$RUNNER_TEMP/tour.xcresult" \
+            2>&1 | grep -E "Test Case|error:|\*\* TEST" | head -100
+
+      - name: Collect screenshots
+        if: always()
+        run: python3 tools/ci.py screenshots "$RUNNER_TEMP" screenshots || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
+      - name: Build Lumen.ipa
+        id: ipa
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          xcodebuild build \
+            -project Lumen.xcodeproj -scheme Lumen -configuration Release \
+            -sdk iphoneos -destination generic/platform=iOS -derivedDataPath "$RUNNER_TEMP/release" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            LUMEN_GOOGLE_CLIENT_ID="${{ vars.GOOGLE_CLIENT_ID }}" \
+            > "$RUNNER_TEMP/release.log" 2>&1 || { grep -E -A6 ': error:' "$RUNNER_TEMP/release.log" | head -200; exit 1; }
+          app="$RUNNER_TEMP/release/Build/Products/Release-iphoneos/Lumen.app"
+          test -x "$app/Lumen"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Lumen.ipa" Payload)
+          plutil -p "$app/Info.plist" | grep -E 'CFBundle(ShortVersionString|Version|Identifier)|LumenGoogleClientID'
+          ls -l Lumen.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.ipa.outcome == 'success'
+        with:
+          name: Lumen-ipa
+          path: Lumen.ipa
+
+      - name: Publish as the latest release
+        if: always() && steps.ipa.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/ci.py source "$VERSION" Lumen.ipa > source.json
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Lumen.ipa source.json \
+            --title "Lumen $VERSION" --latest \
+            --notes "Unsigned build $VERSION for iPad (iPadOS 26 or later). Install with SideStore, AltStore or LiveContainer, or add this source to SideStore: https://github.com/${{ github.repository }}/releases/download/latest/source.json"

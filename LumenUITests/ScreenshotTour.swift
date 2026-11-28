@@ -1,0 +1,93 @@
+import XCTest
+
+/// Walks through Lumen on an iPad simulator and keeps screenshots, so
+/// every build shows what the app really looks like.
+final class ScreenshotTour: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = true
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app = XCUIApplication()
+        app.launch()
+    }
+
+    func testTour() {
+        wait(8)
+        snap("01 Home")
+
+        tapTab("Explore")
+        wait(6)
+        snap("02 Explore")
+
+        tapTab("Subscriptions")
+        wait(2)
+        snap("03 Subscriptions")
+
+        tapTab("Search")
+        let field = app.searchFields.firstMatch
+        if field.waitForExistence(timeout: 5) {
+            field.tap()
+            field.typeText("lofi hip hop\n")
+        }
+        wait(6)
+        snap("04 Search")
+
+        let video = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'video-'")).firstMatch
+        if video.waitForExistence(timeout: 10) {
+            video.tap()
+            wait(12)
+            snap("05 Player")
+            let stage = app.otherElements["player-stage"].firstMatch
+            if stage.exists { stage.tap() }
+            wait(1)
+            snap("06 Player controls")
+
+            XCUIDevice.shared.orientation = .portrait
+            wait(3)
+            snap("07 Player portrait")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            wait(2)
+
+            let minimize = app.buttons["Minimize"].firstMatch
+            if !minimize.exists, stage.exists { stage.tap() }
+            if minimize.waitForExistence(timeout: 3) { minimize.tap() }
+            wait(2)
+            snap("08 Mini player")
+        }
+
+        tapTab("Library")
+        wait(2)
+        snap("09 Library")
+
+        let settings = app.buttons["settings-button"].firstMatch
+        if settings.waitForExistence(timeout: 3) {
+            settings.tap()
+            wait(2)
+            snap("10 Settings")
+        }
+    }
+
+    private func tapTab(_ name: String) {
+        let candidates = [app.tabBars.buttons[name], app.buttons[name], app.otherElements[name], app.staticTexts[name]]
+        for c in candidates where c.firstMatch.exists && c.firstMatch.isHittable {
+            c.firstMatch.tap()
+            return
+        }
+        // Sheets or the full player can cover the tab bar; get them out of the way first.
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+        if app.buttons["Minimize"].exists { app.buttons["Minimize"].tap() }
+        app.buttons[name].firstMatch.tap()
+    }
+
+    private func wait(_ seconds: TimeInterval) {
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "pause")], timeout: seconds)
+    }
+
+    private func snap(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

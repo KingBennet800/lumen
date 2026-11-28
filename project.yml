@@ -1,0 +1,74 @@
+# Lumen for iPad. XcodeGen makes Lumen.xcodeproj from this (in CI, on a Mac;
+# see .github/workflows/ios.yml). The IPA is built unsigned: SideStore,
+# AltStore or LiveContainer signs it when you install it.
+name: Lumen
+options:
+  bundleIdPrefix: io.github.kingbennet800
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  Lumen:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lumen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kingbennet800.lumen
+        PRODUCT_NAME: Lumen
+        INFOPLIST_FILE: Lumen/Info.plist
+        TARGETED_DEVICE_FAMILY: "2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        # Filled in by CI from the GOOGLE_CLIENT_ID repository variable.
+        LUMEN_GOOGLE_CLIENT_ID: ""
+  LumenTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LumenTests
+    dependencies:
+      - target: Lumen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kingbennet800.lumen.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "2"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Lumen.app/Lumen"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  LumenUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LumenUITests
+    dependencies:
+      - target: Lumen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kingbennet800.lumen.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "2"
+        TEST_TARGET_NAME: Lumen
+schemes:
+  Lumen:
+    build:
+      targets:
+        Lumen: all
+        LumenTests: [test]
+        LumenUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - LumenTests
+        - LumenUITests
