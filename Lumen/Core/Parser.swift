@@ -457,14 +457,14 @@ enum Parser {
                     let thread = item["commentThreadRenderer"]
                     let vm = thread["commentViewModel"]["commentViewModel"]
                     guard let key = vm["commentKey"].string, let entity = entities[key] else { continue }
-                    var comment = comment(from: entity, viewModel: vm)
-                    comment.repliesToken = thread["replies"]["commentRepliesRenderer"].first("token")?.string
-                    page.comments.append(comment)
+                    var parsed = Parser.comment(from: entity, viewModel: vm)
+                    parsed.repliesToken = thread["replies"]["commentRepliesRenderer"].first("token")?.string
+                    page.comments.append(parsed)
                 } else if item["commentViewModel"].exists {
                     // Replies come back as bare view models.
                     let vm = item["commentViewModel"]
                     guard let key = vm["commentKey"].string, let entity = entities[key] else { continue }
-                    page.comments.append(comment(from: entity, viewModel: vm))
+                    page.comments.append(Parser.comment(from: entity, viewModel: vm))
                 } else if item["continuationItemRenderer"].exists {
                     page.continuation = continuationToken(item["continuationItemRenderer"])
                 }

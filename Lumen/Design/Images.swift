@@ -60,7 +60,7 @@ actor ImagePipeline {
     /// The average color of an image, for tinting backgrounds behind glass.
     func averageColor(for url: URL) async -> UIColor? {
         if let hit = colors.object(forKey: url as NSURL) { return hit }
-        guard let image = await image(for: url, maxPixel: 320), let ci = CIImage(image: image) else { return nil }
+        guard let image = await self.image(for: url, maxPixel: 320), let ci = CIImage(image: image) else { return nil }
         let filter = CIFilter.areaAverage()
         filter.inputImage = ci
         filter.extent = ci.extent

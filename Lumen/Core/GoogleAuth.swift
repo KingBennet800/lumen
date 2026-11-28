@@ -3,6 +3,7 @@ import CryptoKit
 import Foundation
 import Observation
 import Security
+import SwiftUI
 
 struct GoogleAccount: Codable, Hashable, Sendable {
     var name: String
