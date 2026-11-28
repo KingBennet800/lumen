@@ -235,7 +235,7 @@ private struct GoogleSetupGuide: View {
                             Text("\(i + 1)")
                                 .font(.headline.monospacedDigit())
                                 .frame(width: 36, height: 36)
-                                .glassEffect(.regular.tint(Color.accentColor.opacity(0.5)), in: .circle)
+                                .glassEffect(.regular.tint(Color.lumenAccent.opacity(0.5)), in: .circle)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(step.0).font(.headline)
                                 Text(step.1).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)

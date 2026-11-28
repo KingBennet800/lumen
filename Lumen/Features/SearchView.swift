@@ -56,7 +56,10 @@ struct SearchView: View {
         .onSubmit(of: .search) { submit(query) }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(180))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, query != submitted else {
+                suggestions = []
+                return
+            }
             suggestions = await InnerTube.shared.suggestions(for: query)
         }
         .onChange(of: filters) { Task { await run() } }
@@ -96,6 +99,7 @@ struct SearchView: View {
         }
         query = q
         submitted = q
+        suggestions = []
         app.library.rememberSearch(q)
         Task { await run() }
     }
@@ -210,7 +214,7 @@ private struct FilterBar: View {
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .glassEffect(isOn ? .regular.tint(Color.accentColor).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffect(isOn ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
     }
 
     private var sortTitle: String? {

@@ -113,3 +113,10 @@ final class AppSettings {
         sponsorActions[category.rawValue] = action.rawValue
     }
 }
+
+extension Color {
+    /// The accent picked in Settings (Lumen's own, so it never falls back to system blue).
+    static var lumenAccent: Color {
+        (AccentChoice(rawValue: UserDefaults.standard.string(forKey: AppSettings.Key.accent) ?? "") ?? .raspberry).color
+    }
+}

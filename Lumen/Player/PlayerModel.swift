@@ -58,6 +58,9 @@ final class PlayerModel {
 
     let player = AVPlayer()
     let surface = PlayerSurfaceView()
+    /// YouTube's own embed, for live streams and as a fallback.
+    let embed = EmbedPlayer()
+    private(set) var usesEmbed = false
 
     private let settings: AppSettings
     private let library: LibraryStore
@@ -144,6 +147,10 @@ final class PlayerModel {
         isBuffering = true
         player.replaceCurrentItem(with: nil)
         bridge = nil
+        if usesEmbed {
+            embed.stop()
+            usesEmbed = false
+        }
         queue.removeAll { $0.id == video.id }
         if let presentation {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { self.presentation = presentation }
@@ -186,13 +193,17 @@ final class PlayerModel {
             audioTrackID = audioTracks.first(where: \.isDefault)?.id
             qualities = StreamPlan.qualities(data.formats, allowAV1: settings.allowAV1)
             let resume = settings.resume && !data.isLive ? library.resumePosition(for: id) : nil
-            try start(data, at: resume, autoplay: true)
-            if settings.captions { chooseDefaultCaptions() }
-            library.adsBlockedTotal += 1
+            if data.isLive && data.hlsURL == nil {
+                startEmbed(id)
+            } else {
+                try start(data, at: resume, autoplay: true)
+                if settings.captions { chooseDefaultCaptions() }
+                library.adsBlockedTotal += 1
+            }
         } catch {
             guard !Task.isCancelled, self.video?.id == id else { return }
-            self.error = error.localizedDescription
-            isBuffering = false
+            // YouTube wouldn't give Lumen a stream; its own player usually still works.
+            startEmbed(id)
         }
 
         if let details = await detailsTask.value, self.video?.id == id {
@@ -242,6 +253,16 @@ final class PlayerModel {
         if autoplay { player.play() }
     }
 
+    private func startEmbed(_ id: String) {
+        player.replaceCurrentItem(with: nil)
+        bridge = nil
+        error = nil
+        usesEmbed = true
+        isBuffering = false
+        isPlaying = true
+        embed.load(id)
+    }
+
     /// Rebuilds the stream (new quality or audio language) without losing your place.
     private func restart() {
         guard let data else { return }
@@ -270,6 +291,11 @@ final class PlayerModel {
     // MARK: Transport
 
     func togglePlay() {
+        if usesEmbed {
+            embed.command(isPlaying ? "pauseVideo" : "playVideo")
+            isPlaying.toggle()
+            return
+        }
         if isPlaying {
             player.pause()
             saveHistory()
@@ -329,6 +355,10 @@ final class PlayerModel {
         player.pause()
         player.replaceCurrentItem(with: nil)
         bridge = nil
+        if usesEmbed {
+            embed.stop()
+            usesEmbed = false
+        }
         withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) {
             presentation = .hidden
             isFullscreen = false
@@ -499,6 +529,7 @@ final class PlayerModel {
     }
 
     private func statusChanged(_ status: AVPlayer.TimeControlStatus) {
+        guard !usesEmbed else { return }
         isPlaying = status == .playing
         isBuffering = status == .waitingToPlayAtSpecifiedRate
         if isPlaying { pokeControls() } else { withAnimation { showsControls = true } }

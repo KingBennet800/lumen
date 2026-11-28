@@ -118,7 +118,7 @@ struct VideoRow: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
-                        .foregroundStyle(isCurrent ? Color.accentColor : Color.primary)
+                        .foregroundStyle(isCurrent ? Color.lumenAccent : Color.primary)
                     if let channel = video.channelName {
                         Text(channel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }

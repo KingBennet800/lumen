@@ -18,7 +18,7 @@ actor InnerTube {
 
     private let session: URLSession
     private var webVersion = UserDefaults.standard.string(forKey: "innertube.webVersion") ?? "2.20251120.01.00"
-    private let iosVersions = ["20.10.4", "19.45.4"]
+    private let iosVersions = ["20.10.4"]
 
     var language: String { Locale.current.language.languageCode?.identifier ?? "en" }
     var region: String { Locale.current.region?.identifier ?? "US" }
@@ -156,7 +156,7 @@ actor InnerTube {
     // MARK: Playback
 
     func player(_ videoID: String) async throws -> PlayerData {
-        var lastError: Error = LumenError.unplayable("This video can't be played.")
+        var firstError: Error?
         for version in iosVersions {
             do {
                 let json = try await call("player", body: [
@@ -165,12 +165,13 @@ actor InnerTube {
                 ], client: ios(version))
                 let data = try Parser.player(from: json, videoID: videoID)
                 if data.hlsURL != nil || !data.formats.isEmpty || !data.progressive.isEmpty { return data }
-                lastError = LumenError.unplayable("YouTube sent no streams for this video.")
+                firstError = firstError ?? LumenError.unplayable("YouTube sent no streams for this video.")
             } catch {
-                lastError = error
+                // Keep the first answer: it's the one that explains what went wrong.
+                firstError = firstError ?? error
             }
         }
-        throw lastError
+        throw firstError ?? LumenError.unplayable("This video can't be played.")
     }
 }
 

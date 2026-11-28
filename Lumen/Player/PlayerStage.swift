@@ -33,21 +33,27 @@ struct PlayerStage: View {
         let player = app.player
         ZStack {
             Color.black
-            VideoSurface(surface: player.surface)
+            if player.usesEmbed {
+                EmbedSurface(player: player.embed)
+            } else {
+                VideoSurface(surface: player.surface)
+            }
 
-            PlayerGestures(
-                onTap: { player.toggleControls() },
-                onDoubleTap: { x in
-                    let forward = x > 0.5
-                    player.skip(by: forward ? app.settings.skipInterval : -app.settings.skipInterval)
-                    withAnimation(.spring(response: 0.3)) { flash = SeekFlash(forward: forward) }
-                },
-                onLongPress: { pressing in player.setBoost(pressing) },
-                onPinch: { scale in
-                    withAnimation(.easeInOut) { player.fillsScreen = scale > 1 }
-                },
-                onVerticalPan: { dy, ended in onSwipeDown?(dy, ended) }
-            )
+            if !player.usesEmbed {
+                PlayerGestures(
+                    onTap: { player.toggleControls() },
+                    onDoubleTap: { x in
+                        let forward = x > 0.5
+                        player.skip(by: forward ? app.settings.skipInterval : -app.settings.skipInterval)
+                        withAnimation(.spring(response: 0.3)) { flash = SeekFlash(forward: forward) }
+                    },
+                    onLongPress: { pressing in player.setBoost(pressing) },
+                    onPinch: { scale in
+                        withAnimation(.easeInOut) { player.fillsScreen = scale > 1 }
+                    },
+                    onVerticalPan: { dy, ended in onSwipeDown?(dy, ended) }
+                )
+            }
 
             if player.isBuffering && !player.isPlaying && player.error == nil {
                 ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false)
@@ -74,7 +80,9 @@ struct PlayerStage: View {
                     }
             }
 
-            if player.showsControls || player.error != nil {
+            if player.usesEmbed {
+                EmbedChrome(fullscreen: fullscreen)
+            } else if player.showsControls || player.error != nil {
                 PlayerControls(fullscreen: fullscreen)
                     .transition(.opacity)
             }
@@ -105,6 +113,36 @@ struct PlayerStage: View {
         }
         .clipShape(.rect(cornerRadius: fullscreen ? 0 : 26, style: .continuous))
         .accessibilityIdentifier("player-stage")
+    }
+}
+
+/// Minimal glass chrome over YouTube's embedded player.
+private struct EmbedChrome: View {
+    var fullscreen: Bool
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let player = app.player
+        HStack(alignment: .top) {
+            GlassCircleButton(systemImage: fullscreen ? "arrow.down.right.and.arrow.up.left" : "chevron.down",
+                              size: 40, glass: .clear, label: fullscreen ? "Exit full screen" : "Minimize") {
+                if fullscreen {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { player.isFullscreen = false }
+                } else {
+                    player.minimize()
+                }
+            }
+            Spacer()
+            Label(player.video?.isLive == true ? "Live · YouTube player" : "YouTube player", systemImage: "play.rectangle.on.rectangle")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .glassEffect(.clear.tint(.black.opacity(0.3)), in: .capsule)
+                .allowsHitTesting(false)
+        }
+        .padding(fullscreen ? 24 : 12)
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .environment(\.colorScheme, .dark)
     }
 }
 

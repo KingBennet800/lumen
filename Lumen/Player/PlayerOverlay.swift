@@ -141,11 +141,15 @@ struct MiniPlayer: View {
         let height = width * 9 / 16 + 16 + 64
         VStack(spacing: 0) {
             ZStack {
-                VideoSurface(surface: player.surface)
+                if player.usesEmbed {
+                    EmbedSurface(player: player.embed)
+                } else {
+                    VideoSurface(surface: player.surface)
+                }
                 if player.isBuffering && !player.isPlaying { ProgressView().tint(.white) }
                 if let progress = progressFraction {
                     GeometryReader { geo in
-                        Capsule().fill(Color.accentColor)
+                        Capsule().fill(Color.lumenAccent)
                             .frame(width: geo.size.width * progress, height: 3)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }

@@ -30,7 +30,7 @@ struct SidePanel: View {
                             .frame(maxWidth: .infinity)
                             .background {
                                 if selection == tab {
-                                    Capsule().fill(Color.accentColor.opacity(0.85))
+                                    Capsule().fill(Color.lumenAccent.opacity(0.85))
                                         .matchedGeometryEffect(id: "pill", in: pill)
                                 }
                             }
@@ -90,7 +90,7 @@ private struct UpNextList: View {
                     Text("Autoplay").font(.subheadline).foregroundStyle(.secondary)
                 }
                 .fixedSize()
-                .tint(.accentColor)
+                .tint(Color.lumenAccent)
             }
             if !player.queue.isEmpty {
                 ForEach(player.queue) { video in
@@ -147,7 +147,7 @@ private struct ChapterList: View {
                         }
                     }
                     .padding(8)
-                    .background(current ? Color.accentColor.opacity(0.18) : .clear, in: .rect(cornerRadius: 16, style: .continuous))
+                    .background(current ? Color.lumenAccent.opacity(0.18) : .clear, in: .rect(cornerRadius: 16, style: .continuous))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -264,7 +264,7 @@ private struct CommentRow: View {
                 Text(DescriptionText.attributed(comment.text))
                     .font(.subheadline)
                     .textSelection(.enabled)
-                    .tint(.accentColor)
+                    .tint(Color.lumenAccent)
                     .environment(\.openURL, OpenURLAction { url in app.handle(url) ? .handled : .systemAction })
                 HStack(spacing: 16) {
                     if let likes = comment.likes {

@@ -217,12 +217,12 @@ private struct ChapterStrip: View {
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(chapter.title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
-                                Text(Format.clock(chapter.start)).font(.caption.monospacedDigit()).foregroundStyle(current ? Color.accentColor : Color.secondary)
+                                Text(Format.clock(chapter.start)).font(.caption.monospacedDigit()).foregroundStyle(current ? Color.lumenAccent : Color.secondary)
                             }
                             .frame(width: 150, alignment: .leading)
                         }
                         .padding(8)
-                        .glassEffect(current ? .regular.tint(Color.accentColor.opacity(0.3)).interactive() : .regular.interactive(),
+                        .glassEffect(current ? .regular.tint(Color.lumenAccent.opacity(0.3)).interactive() : .regular.interactive(),
                                      in: .rect(cornerRadius: 18))
                     }
                     .buttonStyle(.plain)
@@ -246,7 +246,7 @@ private struct DescriptionCard: View {
                 .font(.callout)
                 .lineLimit(expanded ? nil : 4)
                 .textSelection(.enabled)
-                .tint(.accentColor)
+                .tint(Color.lumenAccent)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(expanded ? "Show less" : "Show more") {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { expanded.toggle() }

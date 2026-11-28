@@ -51,7 +51,7 @@ struct ExploreView: View {
                                 .foregroundStyle(on ? Color.white : Color.primary)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(on ? .regular.tint(Color.accentColor).interactive() : .regular.interactive(), in: .capsule)
+                        .glassEffect(on ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
                         .glassEffectID(t.id, in: glass)
                     }
                 }

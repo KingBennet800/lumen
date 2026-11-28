@@ -90,7 +90,7 @@ struct SubscriptionsView: View {
                         VStack(spacing: 8) {
                             Avatar(url: channel.avatar, size: 64, name: channel.name)
                                 .padding(4)
-                                .glassEffect(selected ? .regular.tint(Color.accentColor.opacity(0.6)).interactive() : .regular.interactive(), in: .circle)
+                                .glassEffect(selected ? .regular.tint(Color.lumenAccent.opacity(0.6)).interactive() : .regular.interactive(), in: .circle)
                             Text(channel.name)
                                 .font(.caption.weight(selected ? .bold : .regular))
                                 .lineLimit(1)

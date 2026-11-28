@@ -28,7 +28,7 @@ final class ScreenshotTour: XCTestCase {
         let field = app.searchFields.firstMatch
         if field.waitForExistence(timeout: 5) {
             field.tap()
-            field.typeText("lofi hip hop\n")
+            field.typeText("big buck bunny blender\n")
         }
         wait(6)
         snap("04 Search")
@@ -50,8 +50,9 @@ final class ScreenshotTour: XCTestCase {
             wait(2)
 
             let minimize = app.buttons["Minimize"].firstMatch
-            if !minimize.exists, stage.exists { stage.tap() }
-            if minimize.waitForExistence(timeout: 3) { minimize.tap() }
+            if !(minimize.exists && minimize.isHittable), stage.exists { stage.tap() }
+            wait(1)
+            if minimize.exists && minimize.isHittable { minimize.tap() }
             wait(2)
             snap("08 Mini player")
         }

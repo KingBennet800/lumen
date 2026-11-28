@@ -253,7 +253,7 @@ struct Scrubber: View {
                         .frame(width: max(2, CGFloat((s.end - s.start) / duration) * width))
                         .offset(x: CGFloat(s.start / duration) * width)
                 }
-                Capsule().fill(Color.accentColor).frame(width: x)
+                Capsule().fill(Color.lumenAccent).frame(width: x)
                 ForEach((player.details?.chapters ?? []).dropFirst()) { c in
                     Rectangle().fill(.black.opacity(0.55)).frame(width: 2).offset(x: CGFloat(c.start / duration) * width - 1)
                 }
