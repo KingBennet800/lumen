@@ -172,7 +172,7 @@ private struct ActionBar: View {
 
                     if !player.segments.isEmpty {
                         let total = player.segments.reduce(0) { $0 + $1.end - $1.start }
-                        Label("\(player.segments.count) segments · \(Format.clock(total))", systemImage: "forward.end.alt.fill")
+                        Label("\(player.segments.count) \(player.segments.count == 1 ? "segment" : "segments") · \(Format.clock(total))", systemImage: "forward.end.alt.fill")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 16).padding(.vertical, 11)
                             .glassEffect(.regular.tint(.green.opacity(0.15)), in: .capsule)

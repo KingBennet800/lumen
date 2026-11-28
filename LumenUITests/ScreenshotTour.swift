@@ -33,9 +33,10 @@ final class ScreenshotTour: XCTestCase {
         wait(6)
         snap("04 Search")
 
-        let video = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'video-'")).firstMatch
-        if video.waitForExistence(timeout: 10) {
-            video.tap()
+        // A video GitHub's network is allowed to stream natively.
+        app.open(URL(string: "lumen://watch?v=dQw4w9WgXcQ")!)
+        let stage0 = app.otherElements["player-stage"].firstMatch
+        if stage0.waitForExistence(timeout: 15) {
             wait(12)
             snap("05 Player")
             let stage = app.otherElements["player-stage"].firstMatch
@@ -76,9 +77,9 @@ final class ScreenshotTour: XCTestCase {
             return
         }
         // Sheets or the full player can cover the tab bar; get them out of the way first.
-        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
-        if app.buttons["Minimize"].exists { app.buttons["Minimize"].tap() }
-        app.buttons[name].firstMatch.tap()
+        if app.buttons["Done"].firstMatch.exists { app.buttons["Done"].firstMatch.tap() }
+        if app.buttons["Minimize"].firstMatch.isHittable { app.buttons["Minimize"].firstMatch.tap() }
+        if app.buttons[name].firstMatch.exists { app.buttons[name].firstMatch.tap() }
     }
 
     private func wait(_ seconds: TimeInterval) {
