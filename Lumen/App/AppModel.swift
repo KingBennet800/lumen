@@ -94,7 +94,7 @@ final class AppModel {
     }
 
     /// Finds a video ID in a YouTube link (watch, youtu.be, shorts, live, embed).
-    static func videoID(in text: String) -> String? {
+    nonisolated static func videoID(in text: String) -> String? {
         let patterns = [
             #/(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})/#,
             #/^lumen://watch\?v=([A-Za-z0-9_-]{11})/#,
