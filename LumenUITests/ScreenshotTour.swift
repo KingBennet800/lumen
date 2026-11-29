@@ -50,11 +50,14 @@ final class ScreenshotTour: XCTestCase {
             XCUIDevice.shared.orientation = .landscapeLeft
             wait(2)
 
-            let minimize = app.buttons["Minimize"].firstMatch
-            if !(minimize.exists && minimize.isHittable), stage.exists { stage.tap() }
-            wait(1)
-            if minimize.exists && minimize.isHittable { minimize.tap() }
+            // Esc is Lumen's keyboard shortcut for minimizing the player.
+            app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
             wait(2)
+            let minimize = app.buttons["Minimize"].firstMatch
+            if minimize.exists && minimize.isHittable {
+                minimize.tap()
+                wait(2)
+            }
             snap("08 Mini player")
         }
 
