@@ -250,8 +250,10 @@ private struct PlayerKeyboardShortcuts: View {
             Button("Slower") { p.setRate(max(0.25, p.rate - 0.25)) }.keyboardShortcut(",", modifiers: .shift)
             Button("Picture in Picture") { p.togglePictureInPicture() }.keyboardShortcut("p", modifiers: [])
         }
-        .frame(width: 0, height: 0)
-        .opacity(0)
+        .buttonStyle(.plain)
+        .frame(width: 1, height: 1)
+        .opacity(0.001)
+        .accessibilityElement(children: .ignore)
         .accessibilityHidden(true)
     }
 }

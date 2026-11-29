@@ -41,6 +41,7 @@ struct PlayerControls: View {
                     player.minimize()
                 }
             }
+            .accessibilityIdentifier("minimize-button")
             if fullscreen, let video = player.video {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(video.title).font(.headline).lineLimit(1)
