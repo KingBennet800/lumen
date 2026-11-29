@@ -32,7 +32,10 @@ struct PlayerStage: View {
     var body: some View {
         let player = app.player
         ZStack {
+            // The ID sits on the backdrop only, so the controls keep their own IDs.
             Color.black
+                .accessibilityElement()
+                .accessibilityIdentifier("player-stage")
             if player.usesEmbed {
                 EmbedSurface(player: player.embed)
             } else {
@@ -112,7 +115,6 @@ struct PlayerStage: View {
             }
         }
         .clipShape(.rect(cornerRadius: fullscreen ? 0 : 26, style: .continuous))
-        .accessibilityIdentifier("player-stage")
     }
 }
 

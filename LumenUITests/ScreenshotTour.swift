@@ -59,12 +59,14 @@ final class ScreenshotTour: XCTestCase {
             dumpTree(matching: ["inimize", "player-stage"])
             if minimize.exists { minimize.tap() }
             var how = "button"
-            if !mini.waitForExistence(timeout: 5) {
+            wait(3)
+            if !mini.exists {
                 // Esc is Lumen's keyboard shortcut for minimizing the player.
                 app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
                 how = "Esc key"
+                wait(3)
             }
-            log("mini player shown: \(mini.waitForExistence(timeout: 5)) via \(how)")
+            log("mini player shown: \(mini.exists) via \(how)")
             snap("08 Mini player (\(how))")
         }
 
