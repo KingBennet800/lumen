@@ -153,11 +153,20 @@ final class LiveTests: XCTestCase {
         let media = try await bridge.playlist(named: "video-\(variants[0].itag).m3u8")
         XCTAssertTrue(media.contains("#EXT-X-BYTERANGE"))
 
-        let item = AVPlayerItem(asset: bridge.makeAsset())
-        let player = AVPlayer(playerItem: item)
-        player.isMuted = true
-        player.play()
-        try await waitUntil(seconds: 45) { player.currentTime().seconds > 3 || item.status == .failed }
+        // One retry: GitHub's runners sometimes get a slow first response from YouTube.
+        var item = AVPlayerItem(asset: bridge.makeAsset())
+        var player = AVPlayer(playerItem: item)
+        for attempt in 1...2 {
+            if attempt > 1 {
+                item = AVPlayerItem(asset: bridge.makeAsset())
+                player = AVPlayer(playerItem: item)
+            }
+            player.isMuted = true
+            player.play()
+            try await waitUntil(seconds: 45) { player.currentTime().seconds > 3 || item.status == .failed }
+            if item.status != .failed, player.currentTime().seconds > 3 { break }
+            print("playback attempt \(attempt) failed: \(item.errorLog()?.events.map { $0.errorComment ?? "" } ?? [])")
+        }
         XCTAssertNotEqual(item.status, .failed, String(describing: item.error))
         XCTAssertGreaterThan(player.currentTime().seconds, 3, "playback didn't advance; log: \(item.errorLog()?.events.map { $0.errorComment ?? "" } ?? [])")
         XCTAssertGreaterThan(item.presentationSize.height, 0)

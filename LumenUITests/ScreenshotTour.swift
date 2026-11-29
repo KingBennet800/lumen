@@ -56,14 +56,25 @@ final class ScreenshotTour: XCTestCase {
             snap("08a After Esc")
             wait(4)
             snap("08b After Esc, 5 s")
-            let escWorked = app.buttons["Close player"].firstMatch.waitForExistence(timeout: 10)
+            let mini = app.buttons["Close player"].firstMatch
+            let escWorked = mini.waitForExistence(timeout: 5)
+            log("Esc minimized: \(escWorked)")
+            var how = "Esc key"
             if !escWorked {
                 let minimize = app.buttons["minimize-button"].firstMatch
+                log("minimize button exists: \(minimize.exists)")
                 if !minimize.exists, stage.exists { stage.tap(); wait(1) }
+                log("after showing controls, exists: \(minimize.exists) hittable: \(minimize.exists && minimize.isHittable)")
                 if minimize.exists { minimize.tap() }
-                wait(2)
+                how = "button"
+                if !mini.waitForExistence(timeout: 5) {
+                    log("button didn't minimize; trying swipe down")
+                    if stage.exists { stage.swipeDown(velocity: .fast) }
+                    how = "swipe"
+                }
             }
-            snap(escWorked ? "08 Mini player (Esc key)" : "08 Mini player (button)")
+            log("mini player shown: \(mini.waitForExistence(timeout: 5)) via \(how)")
+            snap("08 Mini player (\(how))")
         }
 
         tapTab("Library")
@@ -88,6 +99,10 @@ final class ScreenshotTour: XCTestCase {
         if app.buttons["Done"].firstMatch.exists { app.buttons["Done"].firstMatch.tap() }
         if app.buttons["Minimize"].firstMatch.isHittable { app.buttons["Minimize"].firstMatch.tap() }
         if app.buttons[name].firstMatch.exists { app.buttons[name].firstMatch.tap() }
+    }
+
+    private func log(_ message: String) {
+        print("TOUR: \(message)")
     }
 
     private func wait(_ seconds: TimeInterval) {

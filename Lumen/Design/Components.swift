@@ -115,10 +115,10 @@ struct GlassCircleButton: View {
                 .font(.system(size: size * 0.4, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size, height: size)
+                .glassEffect(glass.interactive(), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .glassEffect(glass.interactive(), in: .circle)
         .accessibilityLabel(label)
     }
 }

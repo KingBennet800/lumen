@@ -109,10 +109,10 @@ struct ChannelView: View {
                             Text(t.title).font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, 18).padding(.vertical, 10)
                                 .foregroundStyle(on ? Color.white : Color.primary)
+                                .glassEffect(on ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
+                                .glassEffectID(t.id, in: glass)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(on ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
-                        .glassEffectID(t.id, in: glass)
                     }
                 }
             }

@@ -49,10 +49,10 @@ struct ExploreView: View {
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 12)
                                 .foregroundStyle(on ? Color.white : Color.primary)
+                                .glassEffect(on ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
+                                .glassEffectID(t.id, in: glass)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(on ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
-                        .glassEffectID(t.id, in: glass)
                     }
                 }
             }

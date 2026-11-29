@@ -66,10 +66,10 @@ struct LibraryView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26))
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26))
         }
     }
 }

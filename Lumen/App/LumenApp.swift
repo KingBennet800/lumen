@@ -155,9 +155,9 @@ private struct SidebarAccountRow: View {
                 Image(systemName: "gearshape").foregroundStyle(.secondary)
             }
             .padding(10)
+            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
     }
 }

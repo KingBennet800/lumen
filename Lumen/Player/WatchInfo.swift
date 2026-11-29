@@ -137,7 +137,7 @@ private struct ActionBar: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .glassEffect(.regular, in: .capsule)
                     .glassEffectID("rate", in: glass)
 
                     action(app.library.isInWatchLater(video.id) ? "Saved" : "Watch Later",
@@ -148,9 +148,9 @@ private struct ActionBar: View {
                     ShareLink(item: video.watchURL, subject: Text(video.title)) {
                         Label("Share", systemImage: "square.and.arrow.up")
                             .padding(.horizontal, 16).padding(.vertical, 11)
+                            .glassEffect(.regular.interactive(), in: .capsule)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .capsule)
 
                     if app.auth.isSignedIn {
                         Menu {
@@ -163,10 +163,10 @@ private struct ActionBar: View {
                         } label: {
                             Label("Save", systemImage: "text.badge.plus")
                                 .padding(.horizontal, 16).padding(.vertical, 11)
+                                .glassEffect(.regular.interactive(), in: .capsule)
                         }
                         .menuStyle(.button)
                         .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .capsule)
                         .task { await app.loadPlaylistsIfNeeded() }
                     }
 
@@ -192,9 +192,9 @@ private struct ActionBar: View {
             Label(title, systemImage: symbol)
                 .padding(.horizontal, 16).padding(.vertical, 11)
                 .contentTransition(.symbolEffect(.replace))
+                .glassEffect(.regular.interactive(), in: .capsule)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

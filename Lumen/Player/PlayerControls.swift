@@ -56,7 +56,7 @@ struct PlayerControls: View {
                     PlaybackMenu()
                     AirPlayButton()
                         .frame(width: 44, height: 44)
-                        .glassEffect(.clear.interactive(), in: .circle)
+                        .background { Circle().fill(.clear).glassEffect(.clear, in: .circle) }
                     if player.isPiPPossible {
                         GlassCircleButton(systemImage: "pip.enter", size: 44, glass: .clear, label: "Picture in Picture") {
                             player.togglePictureInPicture()
@@ -75,17 +75,14 @@ struct PlayerControls: View {
                 GlassCircleButton(systemImage: "gobackward.\(interval)", size: fullscreen ? 66 : 56, glass: .clear, label: "Back \(interval) seconds") {
                     player.skip(by: -app.settings.skipInterval)
                 }
-                .glassEffectID("back", in: glass)
                 GlassCircleButton(systemImage: player.isPlaying ? "pause.fill" : "play.fill", size: fullscreen ? 92 : 78,
                                   glass: .clear.tint(.white.opacity(0.08)), label: player.isPlaying ? "Pause" : "Play") {
                     player.togglePlay()
                 }
-                .glassEffectID("play", in: glass)
                 .accessibilityIdentifier("play-pause")
                 GlassCircleButton(systemImage: "goforward.\(interval)", size: fullscreen ? 66 : 56, glass: .clear, label: "Forward \(interval) seconds") {
                     player.skip(by: app.settings.skipInterval)
                 }
-                .glassEffectID("forward", in: glass)
             }
         }
     }
@@ -171,11 +168,11 @@ private struct CaptionsMenu: View {
             Image(systemName: player.captionID == nil ? "captions.bubble" : "captions.bubble.fill")
                 .font(.system(size: 17, weight: .semibold))
                 .frame(width: 44, height: 44)
+                .glassEffect(.clear.interactive(), in: .circle)
                 .contentShape(.circle)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .glassEffect(.clear.interactive(), in: .circle)
         .accessibilityLabel("Captions")
     }
 }
@@ -222,11 +219,11 @@ private struct PlaybackMenu: View {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .semibold))
                 .frame(width: 44, height: 44)
+                .glassEffect(.clear.interactive(), in: .circle)
                 .contentShape(.circle)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .glassEffect(.clear.interactive(), in: .circle)
         .accessibilityLabel("Playback settings")
     }
 }

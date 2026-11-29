@@ -211,10 +211,10 @@ private struct FilterBar: View {
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 16).padding(.vertical, 10)
             .foregroundStyle(isOn ? Color.white : Color.primary)
+            .glassEffect(isOn ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
-        .glassEffect(isOn ? .regular.tint(Color.lumenAccent).interactive() : .regular.interactive(), in: .capsule)
     }
 
     private var sortTitle: String? {
