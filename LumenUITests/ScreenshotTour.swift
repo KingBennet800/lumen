@@ -43,35 +43,26 @@ final class ScreenshotTour: XCTestCase {
             if stage.exists { stage.tap() }
             wait(1)
             snap("06 Player controls")
+            dumpTree(matching: ["inimize", "player-stage", "Pause", "Close player"])
 
             XCUIDevice.shared.orientation = .portrait
             wait(3)
             snap("07 Player portrait")
             XCUIDevice.shared.orientation = .landscapeLeft
-            wait(2)
+            wait(3)
 
-            // Esc is Lumen's keyboard shortcut for minimizing the player.
-            app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
-            wait(1)
-            snap("08a After Esc")
-            wait(4)
-            snap("08b After Esc, 5 s")
+            // Show the controls and press the glass chevron.
+            let minimize = app.buttons["minimize-button"].firstMatch
             let mini = app.buttons["Close player"].firstMatch
-            let escWorked = mini.waitForExistence(timeout: 5)
-            log("Esc minimized: \(escWorked)")
-            var how = "Esc key"
-            if !escWorked {
-                let minimize = app.buttons["minimize-button"].firstMatch
-                log("minimize button exists: \(minimize.exists)")
-                if !minimize.exists, stage.exists { stage.tap(); wait(1) }
-                log("after showing controls, exists: \(minimize.exists) hittable: \(minimize.exists && minimize.isHittable)")
-                if minimize.exists { minimize.tap() }
-                how = "button"
-                if !mini.waitForExistence(timeout: 5) {
-                    log("button didn't minimize; trying swipe down")
-                    if stage.exists { stage.swipeDown(velocity: .fast) }
-                    how = "swipe"
-                }
+            if !minimize.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).tap(); wait(1) }
+            log("minimize button exists: \(minimize.exists) hittable: \(minimize.exists && minimize.isHittable)")
+            dumpTree(matching: ["inimize", "player-stage"])
+            if minimize.exists { minimize.tap() }
+            var how = "button"
+            if !mini.waitForExistence(timeout: 5) {
+                // Esc is Lumen's keyboard shortcut for minimizing the player.
+                app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
+                how = "Esc key"
             }
             log("mini player shown: \(mini.waitForExistence(timeout: 5)) via \(how)")
             snap("08 Mini player (\(how))")
@@ -99,6 +90,13 @@ final class ScreenshotTour: XCTestCase {
         if app.buttons["Done"].firstMatch.exists { app.buttons["Done"].firstMatch.tap() }
         if app.buttons["Minimize"].firstMatch.isHittable { app.buttons["Minimize"].firstMatch.tap() }
         if app.buttons[name].firstMatch.exists { app.buttons[name].firstMatch.tap() }
+    }
+
+    /// Prints the accessibility-tree lines that mention any of `words`.
+    private func dumpTree(matching words: [String]) {
+        for line in app.debugDescription.split(separator: "\n") where words.contains(where: { line.contains($0) }) {
+            log("tree: " + line.trimmingCharacters(in: .whitespaces).prefix(200))
+        }
     }
 
     private func log(_ message: String) {
