@@ -52,8 +52,11 @@ final class ScreenshotTour: XCTestCase {
 
             // Esc is Lumen's keyboard shortcut for minimizing the player.
             app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
-            wait(2)
-            let escWorked = app.buttons["Close player"].firstMatch.exists
+            wait(1)
+            snap("08a After Esc")
+            wait(4)
+            snap("08b After Esc, 5 s")
+            let escWorked = app.buttons["Close player"].firstMatch.waitForExistence(timeout: 10)
             if !escWorked {
                 let minimize = app.buttons["minimize-button"].firstMatch
                 if !minimize.exists, stage.exists { stage.tap(); wait(1) }
