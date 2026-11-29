@@ -53,6 +53,7 @@ struct ExploreView: View {
                                 .glassEffectID(t.id, in: glass)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }

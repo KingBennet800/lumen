@@ -19,6 +19,11 @@ final class ScreenshotTour: XCTestCase {
         tapTab("Explore")
         wait(6)
         snap("02 Explore")
+        let news = app.buttons["News"].firstMatch
+        log("News chip hittable: \(news.exists && news.isHittable)")
+        if news.exists { news.tap() }
+        wait(3)
+        log("News chip selected after tap: \(news.exists && news.isSelected)")
 
         tapTab("Subscriptions")
         wait(2)
@@ -43,7 +48,16 @@ final class ScreenshotTour: XCTestCase {
             if stage.exists { stage.tap() }
             wait(1)
             snap("06 Player controls")
-            dumpTree(matching: ["inimize", "player-stage", "Pause", "Close player"])
+            let pause = app.buttons["Pause"].firstMatch
+            log("Pause exists: \(pause.exists) hittable: \(pause.exists && pause.isHittable)")
+            if pause.exists {
+                pause.tap()
+                wait(1)
+                log("after tapping Pause, Play button exists: \(app.buttons["Play"].firstMatch.exists)")
+                if app.buttons["Play"].firstMatch.exists { app.buttons["Play"].firstMatch.tap() }
+            }
+            let chevron = app.buttons["minimize-button"].firstMatch
+            log("minimize (before rotation) exists: \(chevron.exists) hittable: \(chevron.exists && chevron.isHittable)")
 
             XCUIDevice.shared.orientation = .portrait
             wait(3)
